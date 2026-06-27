@@ -1,21 +1,43 @@
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, TemplateView, RedirectView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django.db.models import Q
 from .models import Maqola
 
 class MaqolaList(ListView):
     model = Maqola
     template_name = 'royxat.html'
     context_object_name = 'maqolalar'
+    paginate_by = 1
 
     def get_queryset(self):
-        return Maqola.objects.filter(chop_etilgan=True).order_by('-sana')
+        queryset = Maqola.objects.filter(chop_etilgan=True)
+        
+        # Qidiruv
+        q = self.request.GET.get('q', '')
+        if q:
+            queryset = queryset.filter(
+                Q(sarlavha__icontains=q) | Q(muallif__icontains=q)
+            )
+        
+        # Sort — URL dan "sort" parametrini olamiz, default "-sana"
+        sort = self.request.GET.get('sort', '-sana')
+        allowed_sorts = ['sarlavha', '-sarlavha', 'sana', '-sana']
+        if sort in allowed_sorts:
+            queryset = queryset.order_by(sort)
+        else:
+            queryset = queryset.order_by('-sana')
+        
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['jami'] = Maqola.objects.count()
+        context['jami'] = self.get_queryset().count()
         context['sarlavha'] = 'Barcha maqolalar'
+        context['q'] = self.request.GET.get('q', '')
+        context['sort'] = self.request.GET.get('sort', '-sana')  # Templatega sort holatini uzatish
         return context
+
 
 class MaqolaDetail(DetailView):
     model = Maqola
