@@ -13,14 +13,14 @@ class MaqolaList(ListView):
     def get_queryset(self):
         queryset = Maqola.objects.filter(chop_etilgan=True)
         
-        # Qidiruv
+        
         q = self.request.GET.get('q', '')
         if q:
             queryset = queryset.filter(
                 Q(sarlavha__icontains=q) | Q(muallif__icontains=q)
             )
         
-        # Sort — URL dan "sort" parametrini olamiz, default "-sana"
+        
         sort = self.request.GET.get('sort', '-sana')
         allowed_sorts = ['sarlavha', '-sarlavha', 'sana', '-sana']
         if sort in allowed_sorts:
@@ -35,7 +35,7 @@ class MaqolaList(ListView):
         context['jami'] = self.get_queryset().count()
         context['sarlavha'] = 'Barcha maqolalar'
         context['q'] = self.request.GET.get('q', '')
-        context['sort'] = self.request.GET.get('sort', '-sana')  # Templatega sort holatini uzatish
+        context['sort'] = self.request.GET.get('sort', '-sana') 
         return context
 
 
